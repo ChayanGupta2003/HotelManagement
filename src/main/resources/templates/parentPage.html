@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hotel Room Booking</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 2rem auto;
+      padding: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    h2 {
+      color: #2c3e50;
+    }
+    label {
+      display: block;
+      margin: 1rem 0 0.5rem;
+      font-weight: bold;
+    }
+    select,
+    input[type="date"] {
+      width: 100%;
+      padding: 0.4rem;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 1.5rem;
+      padding: 0.6rem 1.2rem;
+      background-color: #2980b9;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    button:hover {
+      background-color: #1f6391;
+    }
+
+    /* Bill section styling */
+    #billSection {
+      margin-top: 2rem;
+      padding: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background-color: #f7f7f7;
+      display: none; /* hidden until booking done */
+    }
+    #billSection h3 {
+      margin-top: 0;
+      color: #2c3e50;
+    }
+    .bill-row {
+      margin: 0.3rem 0;
+    }
+    .bill-label {
+      font-weight: bold;
+    }
+
+    /* Room image placeholder */
+    #roomImagePlaceholder {
+      margin-top: 1rem;
+      height: 180px;
+      border: 2px dashed #bbb;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #777;
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 0.5rem;
+      background: #fafafa;
+    }
+
+    #confirmBtn {
+      background-color: #27ae60;
+    }
+    #confirmBtn:hover {
+      background-color: #1f8a49;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Welcome, <span id="username">User</span>!</h2>
+
+  <form id="bookingForm">
+    <label for="checkin">Check-in Date:</label>
+    <input type="date" id="checkin" name="checkin" required />
+
+    <label for="checkout">Check-out Date:</label>
+    <input type="date" id="checkout" name="checkout" required />
+
+    <label for="floor">Select Floor:</label>
+    <select id="floor" name="floor" required>
+      <option value="">-- Choose Floor --</option>
+      <option value="1">Floor 1</option>
+      <option value="2">Floor 2</option>
+      <option value="3">Floor 3</option>
+      <option value="4">Floor 4</option>
+      <option value="5">Floor 5</option>
+      <option value="6">Floor 6</option>
+    </select>
+
+    <label for="roomType">Select Room Type:</label>
+    <select id="roomType" name="roomType" required>
+      <!-- Options will be added by script -->
+    </select>
+
+    <label for="roomNumber">Select Room Number:</label>
+    <select id="roomNumber" name="roomNumber" required>
+      <option value="">-- Select floor & room type first --</option>
+    </select>
+
+    <button type="submit">Generate Bill</button>
+  </form>
+
+  <!-- BILL SECTION -->
+  <div id="billSection">
+    <h3>Booking Summary</h3>
+
+    <div class="bill-row">
+      <span class="bill-label">User:</span>
+      <span id="billUser"></span>
+    </div>
+
+    <div class="bill-row">
+      <span class="bill-label">Room Type:</span>
+      <span id="billRoomType"></span>
+    </div>
+
+    <div class="bill-row">
+      <span class="bill-label">Floor:</span>
+      <span id="billFloor"></span>
+    </div>
+
+    <div class="bill-row">
+      <span class="bill-label">Room Number:</span>
+      <span id="billRoomNumber"></span>
+    </div>
+
+    <div class="bill-row">
+      <span class="bill-label">Check-in:</span>
+      <span id="billCheckin"></span>
+    </div>
+
+    <div class="bill-row">
+      <span class="bill-label">Check-out:</span>
+      <span id="billCheckout"></span>
+    </div>
+
+    <div class="bill-row">
+      <span class="bill-label">No. of Nights:</span>
+      <span id="billNights"></span>
+    </div>
+
+    <div class="bill-row">
+      <span class="bill-label">Price per Night:</span>
+      <span id="billPricePerNight"></span>
+    </div>
+
+    <div class="bill-row">
+      <span class="bill-label">Total Amount:</span>
+      <span id="billTotalAmount"></span>
+    </div>
+
+    <!-- Placeholder for room image -->
+    <div id="roomImagePlaceholder">
+      Room image placeholder – you can display a room image here later based on the selected room type.
+    </div>
+
+    <!-- Confirm booking button -->
+    <button id="confirmBtn">Confirm Booking</button>
+  </div>
+
+  <script>
+    // ---- Helper: get query param for dynamic username ----
+    function getQueryParam(name) {
+      const params = new URLSearchParams(window.location.search);
+      return params.get(name);
+    }
+
+    const username = getQueryParam("user") || "Guest";
+    document.getElementById('username').textContent = username;
+
+    // ---- Room Types ----
+    const rooms = [
+      { name: "Standard Room (Budget)", code: "STANDARD", description: "Perfect for budget travellers", bed_type: "Queen or Twin", max_guests: 2, base_price: 1200 },
+      { name: "Deluxe Room", code: "DELUXE", description: "Ideal for business travellers and couples", bed_type: "King", max_guests: 2, base_price: 2000 },
+      { name: "Super Deluxe Room", code: "SUPER_DELUXE", description: "Premium comfort with modern fittings and better views", bed_type: "Premium King", max_guests: 2, base_price: 2800 },
+      { name: "Premium Room", code: "PREMIUM", description: "Smart, soundproof room suited for long comfort stays", bed_type: "King", max_guests: 2, base_price: 3500 },
+      { name: "Suite Room", code: "SUITE", description: "Spacious suite with separate living area, ideal for families", bed_type: "King", max_guests: 3, base_price: 5000 },
+      { name: "Executive Suite", code: "EXEC_SUITE", description: "Larger suite with balcony and premium furnishings", bed_type: "King", max_guests: 3, base_price: 7500 },
+      { name: "Presidential Suite", code: "PRESIDENTIAL", description: "Ultra-luxury multi-room suite with private Jacuzzi", bed_type: "Multiple Beds", max_guests: 5, base_price: 15000 },
+    ];
+
+    const roomSelect = document.getElementById('roomType');
+
+    rooms.forEach(room => {
+      const option = document.createElement('option');
+      option.value = room.code;
+      option.textContent = `${room.name} - ${room.bed_type} - ₹${room.base_price.toFixed(2)}`;
+      option.title = room.description + `\nMax Guests: ${room.max_guests}`;
+      roomSelect.appendChild(option);
+    });
+
+    // ---- Room numbers by floor + type (match with DB inserts) ----
+    // This mirrors the schema we made:
+    // Floor 1: 101,102,103,106 -> STANDARD; 104,105 -> DELUXE; etc.
+    const roomNumbersByFloorAndType = {
+      "1": {
+        "STANDARD": ["101", "102", "103", "106"],
+        "DELUXE": ["104", "105"]
+      },
+      "2": {
+        "DELUXE": ["201", "202", "203", "206"],
+        "SUPER_DELUXE": ["204", "205"]
+      },
+      "3": {
+        "SUPER_DELUXE": ["301", "302", "305"],
+        "PREMIUM": ["303", "304", "306"]
+      },
+      "4": {
+        "PREMIUM": ["401", "402", "405"],
+        "SUITE": ["403", "404", "406"]
+      },
+      "5": {
+        "SUITE": ["501", "502", "505"],
+        "EXEC_SUITE": ["503", "504", "506"]
+      },
+      "6": {
+        "EXEC_SUITE": ["601", "602"],
+        "PRESIDENTIAL": ["603", "604"]
+      }
+    };
+
+    const floorSelect = document.getElementById("floor");
+    const roomNumberSelect = document.getElementById("roomNumber");
+
+    function refreshRoomNumbers() {
+      const floor = floorSelect.value;
+      const roomTypeCode = roomSelect.value;
+
+      roomNumberSelect.innerHTML = "";
+
+      if (!floor || !roomTypeCode) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "-- Select floor & room type first --";
+        roomNumberSelect.appendChild(opt);
+        return;
+      }
+
+      const floorMap = roomNumbersByFloorAndType[floor] || {};
+      const numbers = floorMap[roomTypeCode] || [];
+
+      if (numbers.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No rooms available for this floor & type";
+        roomNumberSelect.appendChild(opt);
+        return;
+      }
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "-- Choose Room Number --";
+      roomNumberSelect.appendChild(placeholder);
+
+      numbers.forEach(num => {
+        const opt = document.createElement("option");
+        opt.value = num;
+        opt.textContent = num;
+        roomNumberSelect.appendChild(opt);
+      });
+    }
+
+    floorSelect.addEventListener("change", refreshRoomNumbers);
+    roomSelect.addEventListener("change", refreshRoomNumbers);
+
+    // Helper: calculate date difference in days
+    function calculateNights(checkin, checkout) {
+      const inDate = new Date(checkin);
+      const outDate = new Date(checkout);
+      const diffMs = outDate - inDate;
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+      return diffDays;
+    }
+
+    let lastBookingPayload = null; // will hold data to send to backend on Confirm
+
+    // Handle form submission (Generate Bill)
+    document.getElementById('bookingForm').addEventListener('submit', e => {
+      e.preventDefault();
+
+      const checkin = document.getElementById('checkin').value;
+      const checkout = document.getElementById('checkout').value;
+      const floor = floorSelect.value;
+      const selectedCode = roomSelect.value;
+      const roomNumber = roomNumberSelect.value;
+
+      if (!checkin || !checkout) {
+        alert("Please select both check-in and check-out dates.");
+        return;
+      }
+
+      const nights = calculateNights(checkin, checkout);
+
+      if (isNaN(nights) || nights <= 0) {
+        alert("Check-out date must be after check-in date.");
+        return;
+      }
+
+      if (!floor) {
+        alert("Please select a floor.");
+        return;
+      }
+
+      if (!selectedCode) {
+        alert("Please select a room type.");
+        return;
+      }
+
+      if (!roomNumber) {
+        alert("Please select a room number.");
+        return;
+      }
+
+      const selectedRoom = rooms.find(r => r.code === selectedCode);
+      if (!selectedRoom) {
+        alert("Please select a valid room type.");
+        return;
+      }
+
+      const totalAmount = nights * selectedRoom.base_price;
+
+      // Fill bill section
+      document.getElementById('billUser').textContent = username;
+      document.getElementById('billRoomType').textContent = `${selectedRoom.name} (${selectedRoom.bed_type})`;
+      document.getElementById('billFloor').textContent = `Floor ${floor}`;
+      document.getElementById('billRoomNumber').textContent = roomNumber;
+      document.getElementById('billCheckin').textContent = checkin;
+      document.getElementById('billCheckout').textContent = checkout;
+      document.getElementById('billNights').textContent = nights;
+      document.getElementById('billPricePerNight').textContent = `₹${selectedRoom.base_price.toFixed(2)}`;
+      document.getElementById('billTotalAmount').textContent = `₹${totalAmount.toFixed(2)}`;
+
+      // Room image placeholder text
+      const placeholder = document.getElementById('roomImagePlaceholder');
+      placeholder.textContent = `Room image placeholder for: ${selectedRoom.name} (Room ${roomNumber})`;
+
+      // Prepare payload for backend
+      lastBookingPayload = {
+        username: username,
+        roomTypeCode: selectedRoom.code,
+        floor: parseInt(floor, 10),
+        roomNumber: roomNumber,
+        checkin: checkin,
+        checkout: checkout,
+        nights: nights,
+        amount: totalAmount
+      };
+
+      // Show bill section
+      document.getElementById('billSection').style.display = 'block';
+    });
+
+    // Confirm booking → send to Spring Boot backend
+    document.getElementById('confirmBtn').addEventListener('click', function () {
+      if (!lastBookingPayload) {
+        alert("Please fill the form and generate the bill first.");
+        return;
+      }
+
+      fetch("/booking/confirm", {   // same server & port as Spring Boot
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(lastBookingPayload)
+      })
+      .then(res => {
+        if (!res.ok) {
+          throw new Error("Network response was not OK");
+        }
+        return res.json();
+      })
+      .then(data => {
+        alert("Booking Confirmed! Booking ID: " + data.bookingId);
+
+        // ✅ Remove this room number from local availability map
+        const floor = String(lastBookingPayload.floor);
+        const type = lastBookingPayload.roomTypeCode;
+        const num = lastBookingPayload.roomNumber;
+
+        if (roomNumbersByFloorAndType[floor] &&
+            roomNumbersByFloorAndType[floor][type]) {
+          roomNumbersByFloorAndType[floor][type] =
+            roomNumbersByFloorAndType[floor][type].filter(n => n !== num);
+        }
+
+        // Refresh the room number dropdown so that room disappears
+        refreshRoomNumbers();
+
+        // Optionally disable confirm button for this booking
+        // document.getElementById('confirmBtn').disabled = true;
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Failed to save booking.");
+      });
+    });
+  </script>
+
+</body>
+</html>

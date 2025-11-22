@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Page</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="row">
+    <div class="col-md-6 mx-auto p-0">
+        <div class="card">
+            <div class="login-box">
+                <div class="login-snip">
+                    <input id="tab-1" type="radio" name="tab" class="sign-in" checked>
+                    <label for="tab-1" class="tab">Login</label>
+                    <input id="tab-2" type="radio" name="tab" class="sign-up">
+                    <label for="tab-2" class="tab">Sign Up</label>
+
+                    <div class="login-space">
+
+                        <!-- LOGIN FORM -->
+                        <div class="login">
+                            <form action="/login" method="post">
+                                <div class="group">
+                                    <label for="login-username" class="label">Username</label>
+                                    <input id="login-username" name="username" type="text" class="input"
+                                           placeholder="Enter your username">
+                                </div>
+                                <div class="group">
+                                    <label for="login-password" class="label">Password</label>
+                                    <input id="login-password" name="password" type="password" class="input"
+                                           placeholder="Enter your password">
+                                </div>
+                                <div class="group">
+                                    <input id="check" type="checkbox" class="check" checked>
+                                    <label for="check"><span class="icon"></span> Keep me Signed in</label>
+                                </div>
+                                <div class="group">
+                                    <input type="submit" class="button" value="Sign In">
+                                </div>
+                            </form>
+                            <div class="hr"></div>
+                            <div class="foot">
+                                <a href="#">Forgot Password?</a>
+                            </div>
+                        </div>
+
+                        <!-- SIGN UP FORM -->
+                        <div class="sign-up-form">
+							<form action="/register" method="post" onsubmit="return validateForm()">
+                                <div class="group">
+                                    <label for="reg-username" class="label">Username</label>
+                                    <input id="reg-username" name="username" type="text" class="input"
+                                           placeholder="Create your Username">
+                                </div>
+                                <div class="group">
+                                    <label for="reg-password" class="label">Password</label>
+                                    <input id="reg-password" name="password" type="password" class="input"
+                                           placeholder="Create your password">
+                                </div>
+                                <div class="group">
+                                    <label for="reg-repeat-password" class="label">Repeat Password</label>
+                                    <input id="reg-repeat-password" type="password" class="input"
+                                           placeholder="Repeat your password">
+                                </div>
+                                <div class="group">
+                                    <label for="reg-email" class="label">Email Address</label>
+                                    <input id="reg-email" name="email" type="text" class="input"
+                                           placeholder="Enter your email address">
+                                </div>
+                                <div class="group">
+                                    <input type="submit" class="button" value="Sign Up">
+                                </div>
+                            </form>
+                            <div class="hr"></div>
+                            <div class="foot">
+                                <label for="tab-1">Already Member?</label>
+                            </div>
+                        </div>
+
+                    </div> <!-- login-space -->
+                </div> <!-- login-snip -->
+            </div> <!-- login-box -->
+        </div>
+    </div>
+</div>
+<script>
+	function validateForm() {
+	    let username = document.getElementById("reg-username").value.trim();
+	    let password = document.getElementById("reg-password").value.trim();
+	    let email = document.getElementById("reg-email").value.trim();
+
+	    // username regex
+	    const userRegex = /^[a-zA-Z0-9]{3,20}$/;
+	    if (!userRegex.test(username)) {
+	        alert("Username must be 3-20 characters long and contain only letters or numbers.");
+	        return false;
+	    }
+
+	    // password regex
+	    const passRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+	    if (!passRegex.test(password)) {
+	        alert("Password must be 8+ chars with uppercase, lowercase, number and special character.");
+	        return false;
+	    }
+
+	    // email regex
+	    const emailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+	    if (!emailRegex.test(email)) {
+	        alert("Please enter a valid Gmail address ending with @gmail.com");
+	        return false;
+	    }
+
+	    return true;
+	}
+</script>
+</body>
+</html>
